@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Rust build output
+target/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Puzzle inputs (AoC asks that inputs not be shared publicly)
+input.txt
