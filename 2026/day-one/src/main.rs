@@ -3,13 +3,13 @@ use std::{collections::HashMap, env, fs, process};
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        eprint!("Usage: {} <file>", args[0]);
+        eprintln!("Usage: {} <file>", args[0]);
         process::exit(1);
     }
     let path = &args[1];
 
     let contents = fs::read_to_string(path).unwrap_or_else(|err| {
-        eprint!("Error reading {}: {}", path, err);
+        eprintln!("Error reading {}: {}", path, err);
         process::exit(1);
     });
 
@@ -19,7 +19,7 @@ fn main() {
         .filter(|line| !line.is_empty())
         .map(|line| {
             line.parse().unwrap_or_else(|_| {
-                eprint!("Not a number: {:?}", line);
+                eprintln!("Not a number: {:?}", line);
                 process::exit(1);
             })
         })
@@ -35,7 +35,16 @@ fn main() {
     println!("Top 3 by frequency: {:?}", &sorted[..sorted.len().min(3)]);
     match top3_product {
         Some(p) => println!("Product of top 3 ids: {}", p),
-        None => eprint!("Overflow: product is too large for i64"),
+        None => eprintln!("Overflow: product is too large for i64"),
+    }
+    let bottom3_product: Option<i64> = sorted
+        .iter()
+        .rev()
+        .take(3)
+        .try_fold(1i64, |acc, (key, _)| acc.checked_mul(*key));
+    match bottom3_product {
+        Some(p) => println!("Product of bottom 3 ids: {}", p),
+        None => eprintln!("Overflow: product is too large for i64"),
     }
 }
 
