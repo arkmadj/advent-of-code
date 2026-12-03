@@ -18,14 +18,37 @@ fn main() {
     let color_map: HashMap<char, usize> =
         "roygbv".chars().enumerate().map(|(i, c)| (c, i)).collect();
 
-    let first = waypoints.chars().next().expect("waypoints is empty");
-    let mut total_distance = if first == 'r' { 6 } else { color_map[&first] };
-    for (a, b) in waypoints.chars().zip(waypoints.chars().skip(1)) {
-        if color_map[&a] >= color_map[&b] {
-            total_distance += 6 - (color_map[&a] - color_map[&b]);
-        } else {
-            total_distance += color_map[&b] - color_map[&a];
-        }
+    let step = |from: usize, to: usize| -> usize {
+        let d = (to + 6 - from) % 6;
+        if d == 0 { 6 } else { d }
+    };
+
+    let mut total_distance = 0;
+    let mut current = color_map[&'r'];
+    for c in waypoints.chars() {
+        let next = color_map[&c];
+        total_distance += step(current, next);
+        current = next;
     }
     println!("Total distance: {}", total_distance);
+
+    let mut counts = [0usize; 6];
+    for c in waypoints.chars() {
+        counts[color_map[&c]] += 1
+    }
+
+    let mut total_long_distance = 0;
+    let mut current = color_map[&'r'];
+    for _ in 0..waypoints.chars().count() {
+        for distance in (1..=6).rev() {
+            let target = (current + distance) % 6;
+            if counts[target] > 0 {
+                counts[target] -= 1;
+                total_long_distance += distance;
+                current = target;
+                break;
+            }
+        }
+    }
+    println!("Total long distance: {}", total_long_distance);
 }
